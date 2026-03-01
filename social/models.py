@@ -9,7 +9,7 @@ from django.utils.text import slugify
 def post_path(instance, filename):
     _, extension = os.path.splitext(filename)
     return os.path.join(
-        "media/uploads/post_images/",
+        "uploads/post_images/",
         f"{slugify(instance.user_id)}-{uuid.uuid4()}{extension}",
     )
 
