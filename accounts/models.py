@@ -11,7 +11,7 @@ def avatar_path(instance, filename):
     _, extension = os.path.splitext(filename)
     return os.path.join(
         "uploads/avatars/",
-        f"{slugify(instance.user_id)}-{uuid.uuid4()}{extension}",
+        f"{slugify(instance.id)}-{uuid.uuid4()}{extension}",
     )
 
 
