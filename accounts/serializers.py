@@ -3,9 +3,25 @@ from rest_framework import serializers
 
 
 class UserSerializer(serializers.ModelSerializer):
+    followers_count = serializers.IntegerField(
+        source="outgoing_follows.count", read_only=True
+    )
+    following_count = serializers.IntegerField(
+        source="incoming_follows.count", read_only=True
+    )
+
     class Meta:
         model = get_user_model()
-        fields = ("id", "username", "email", "password", "bio", "avatar")
+        fields = (
+            "id",
+            "username",
+            "email",
+            "password",
+            "bio",
+            "avatar",
+            "followers_count",
+            "following_count",
+        )
         extra_kwargs = {
             "password": {
                 "write_only": True,
@@ -27,3 +43,23 @@ class UserSerializer(serializers.ModelSerializer):
             user.save()
 
         return user
+
+
+class UserDetailSerializer(serializers.ModelSerializer):
+    followers_count = serializers.IntegerField(
+        source="outgoing_follows.count", read_only=True
+    )
+    following_count = serializers.IntegerField(
+        source="incoming_follows.count", read_only=True
+    )
+
+    class Meta:
+        model = get_user_model()
+        fields = (
+            "id",
+            "username",
+            "bio",
+            "avatar",
+            "followers_count",
+            "following_count",
+        )

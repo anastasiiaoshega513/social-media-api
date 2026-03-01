@@ -3,6 +3,7 @@ import uuid
 
 from django.contrib.auth import get_user_model
 from django.db import models
+from django.db.models import Q, F
 from django.utils.text import slugify
 
 
@@ -24,6 +25,11 @@ class Follow(models.Model):
 
     class Meta:
         unique_together = ("follower", "following")
+        constraints = [
+            models.CheckConstraint(
+                condition=~Q(follower=F("following")), name="no_self_follow"
+            ),
+        ]
 
 
 class Post(models.Model):
