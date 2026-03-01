@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     "accounts",
     "social",
     "rest_framework",
+    "debug_toolbar",
 ]
 
 MIDDLEWARE = [
