@@ -15,6 +15,21 @@ class CreateUserView(generics.CreateAPIView):
     permission_classes = (AllowAny,)
 
 
+class UserListView(generics.ListAPIView):
+    queryset = get_user_model().objects.all()
+    serializer_class = UserDetailSerializer
+    permission_classes = (IsAuthenticated,)
+
+    def get_queryset(self):
+        username = self.request.query_params.get("username")
+        queryset = self.queryset
+
+        if username:
+            queryset = queryset.filter(username__icontains=username)
+
+        return queryset.distinct()
+
+
 class UserDetailView(generics.RetrieveAPIView):
     serializer_class = UserDetailSerializer
     permission_classes = (IsAuthenticated,)
