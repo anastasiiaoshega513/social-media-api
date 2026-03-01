@@ -12,7 +12,14 @@ from social.serializers import (
 
 
 class PostViewSet(viewsets.ModelViewSet):
-    queryset = Post.objects.select_related()
+
+    def get_queryset(self):
+        queryset = Post.objects.select_related("user").order_by("-created_at")
+
+        if self.action in ("list", "retrieve"):
+            return queryset.prefetch_related("likes", "comments")
+
+        return queryset
 
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)
@@ -58,14 +65,18 @@ class PostViewSet(viewsets.ModelViewSet):
             )
         elif request.method == "GET":
             post = self.get_object()
-            comments = Comment.objects.filter(post=post).order_by("-created_at")
+            comments = (
+                Comment.objects.select_related()
+                .filter(post=post)
+                .order_by("-created_at")
+            )
 
             return Response(
                 [
                     {
                         "id": comment.id,
                         "text": comment.text,
-                        "user": str(comment.user),
+                        "user": comment.user.username,
                     }
                     for comment in comments
                 ]
@@ -77,8 +88,14 @@ class PostViewSet(viewsets.ModelViewSet):
         return PostSerializer
 
 
-class CommentViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.GenericViewSet):
+class CommentViewSet(
+    mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.GenericViewSet
+):
     serializer_class = CommentSerializer
 
     def get_queryset(self):
-        return Comment.objects.filter(user=self.request.user).order_by("-created_at")
+        return (
+            Comment.objects.select_related()
+            .filter(user=self.request.user)
+            .order_by("-created_at")
+        )
