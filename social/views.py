@@ -4,18 +4,18 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 from social.models import Post, Comment, Like
-from social.serializers import PostSerializer, CommentSerializer
+from social.serializers import (
+    PostSerializer,
+    CommentSerializer,
+    CommentCreateSerializer,
+)
 
 
 class PostViewSet(viewsets.ModelViewSet):
     queryset = Post.objects.select_related()
-    serializer_class = PostSerializer
 
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)
-
-    def count_likes(self):
-        return self.get_object().likes.count()
 
     @action(
         detail=True,
@@ -38,6 +38,43 @@ class PostViewSet(viewsets.ModelViewSet):
                 {"liked": False, "likes_count": post.likes.count()},
                 status=status.HTTP_200_OK,
             )
+
+    @action(
+        detail=True,
+        methods=["get", "post"],
+        url_path="comments",
+        permission_classes=[IsAuthenticated],
+    )
+    def comment(self, request, pk=None):
+
+        if request.method == "POST":
+            post = self.get_object()
+            text = request.data["text"]
+            comment = Comment.objects.create(user=request.user, post=post, text=text)
+
+            return Response(
+                {"commented": True, "comment": comment.text},
+                status=status.HTTP_201_CREATED,
+            )
+        elif request.method == "GET":
+            post = self.get_object()
+            comments = Comment.objects.filter(post=post).order_by("-created_at")
+
+            return Response(
+                [
+                    {
+                        "id": comment.id,
+                        "text": comment.text,
+                        "user": str(comment.user),
+                    }
+                    for comment in comments
+                ]
+            )
+
+    def get_serializer_class(self):
+        if self.action == "comment":
+            return CommentCreateSerializer
+        return PostSerializer
 
 
 class CommentViewSet(viewsets.ModelViewSet):
