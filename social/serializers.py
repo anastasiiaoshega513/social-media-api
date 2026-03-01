@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from social.models import Post, Comment, Like
+from social.models import Post, Comment
 
 
 class PostSerializer(serializers.ModelSerializer):
@@ -24,9 +24,11 @@ class PostSerializer(serializers.ModelSerializer):
 
 
 class CommentSerializer(serializers.ModelSerializer):
+    post = serializers.CharField(source="post.title", read_only=True)
+
     class Meta:
         model = Comment
-        fields = ("id", "user", "post", "text", "created_at")
+        fields = ("id", "post", "text", "created_at")
 
 
 class CommentCreateSerializer(serializers.ModelSerializer):
