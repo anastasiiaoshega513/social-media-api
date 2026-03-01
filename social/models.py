@@ -1,3 +1,43 @@
+from django.contrib.auth import get_user_model
 from django.db import models
 
-# Create your models here.
+
+class Follow(models.Model):
+    follower = models.ForeignKey(
+        get_user_model(), on_delete=models.CASCADE, related_name="outgoing_follows"
+    )
+    following = models.ForeignKey(
+        get_user_model(), on_delete=models.CASCADE, related_name="incoming_follows"
+    )
+
+    class Meta:
+        unique_together = ("follower", "following")
+
+
+class Post(models.Model):
+    user = models.ForeignKey(
+        get_user_model(), on_delete=models.CASCADE, related_name="posts"
+    )
+    description = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    image = models.ImageField(null=True, upload_to="post_images/")
+
+
+class Like(models.Model):
+    user = models.ForeignKey(
+        get_user_model(), on_delete=models.CASCADE, related_name="likes"
+    )
+    post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name="likes")
+
+    class Meta:
+        unique_together = ("user", "post")
+
+
+class Comment(models.Model):
+    user = models.ForeignKey(
+        get_user_model(), on_delete=models.CASCADE, related_name="comments"
+    )
+    post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name="comments")
+    text = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
