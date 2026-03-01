@@ -10,7 +10,7 @@ def post_path(instance, filename):
     _, extension = os.path.splitext(filename)
     return os.path.join(
         "uploads/post_images/",
-        f"{slugify(instance.user_id)}-{uuid.uuid4()}{extension}",
+        f"{slugify(instance.title)}-{uuid.uuid4()}{extension}",
     )
 
 
@@ -27,6 +27,7 @@ class Follow(models.Model):
 
 
 class Post(models.Model):
+    title = models.CharField(max_length=255)
     user = models.ForeignKey(
         get_user_model(), on_delete=models.CASCADE, related_name="posts"
     )
@@ -34,6 +35,9 @@ class Post(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     image = models.ImageField(null=True, upload_to=post_path)
+
+    def __str__(self):
+        return self.title
 
 
 class Like(models.Model):

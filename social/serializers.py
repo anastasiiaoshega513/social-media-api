@@ -4,9 +4,21 @@ from social.models import Post, Comment, Like
 
 
 class PostSerializer(serializers.ModelSerializer):
+    likes = serializers.IntegerField(source="likes.count", read_only=True)
+    user = serializers.CharField(source="user.username", read_only=True)
+
     class Meta:
         model = Post
-        fields = ("id", "user", "description", "image", "created_at", "updated_at")
+        fields = (
+            "id",
+            "user",
+            "title",
+            "description",
+            "image",
+            "created_at",
+            "updated_at",
+            "likes",
+        )
 
 
 class CommentSerializer(serializers.ModelSerializer):
