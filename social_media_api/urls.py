@@ -25,4 +25,5 @@ urlpatterns = [
     path("__debug__/", include("debug_toolbar.urls")),
     path("api/social/", include("social.urls", namespace="social")),
     path("api/accounts/", include("accounts.urls", namespace="accounts")),
+    path("api-auth/", include("rest_framework.urls")),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
