@@ -1,5 +1,17 @@
+import os
+import uuid
+
 from django.contrib.auth import get_user_model
 from django.db import models
+from django.utils.text import slugify
+
+
+def post_path(instance, filename):
+    _, extension = os.path.splitext(filename)
+    return os.path.join(
+        "media/uploads/post_images/",
+        f"{slugify(instance.title)}-{uuid.uuid4()}{extension}",
+    )
 
 
 class Follow(models.Model):
@@ -21,7 +33,7 @@ class Post(models.Model):
     description = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
-    image = models.ImageField(null=True, upload_to="post_images/")
+    image = models.ImageField(null=True, upload_to=post_path)
 
 
 class Like(models.Model):
