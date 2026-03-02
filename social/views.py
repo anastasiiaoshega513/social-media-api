@@ -1,11 +1,13 @@
 from django.utils import timezone
 from django.db import transaction
 from django.db.models import Q
-from rest_framework import viewsets, status, request, mixins
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema, OpenApiParameter
+from rest_framework import viewsets, status
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated, IsAuthenticatedOrReadOnly
 from rest_framework.response import Response
-
+from rest_framework.parsers import MultiPartParser, FormParser
 from social.models import Post, Comment, Like
 from social.serializers import (
     PostSerializer,
@@ -17,6 +19,7 @@ from social.tasks import publish_scheduled_post
 
 class PostViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticatedOrReadOnly]
+    parser_classes = (MultiPartParser, FormParser)
 
     def get_queryset(self):
         queryset = Post.objects.select_related("user").order_by("-created_at")
@@ -115,6 +118,25 @@ class PostViewSet(viewsets.ModelViewSet):
         if self.action == "comment":
             return CommentCreateSerializer
         return PostSerializer
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter(
+                "username",
+                type=OpenApiTypes.STR,
+                description="Filter by username (ex. ?username=alex)",
+                required=False,
+            ),
+            OpenApiParameter(
+                "title",
+                type=OpenApiTypes.STR,
+                description="Filter by title (ex. ?title=forest)",
+                required=False,
+            ),
+        ]
+    )
+    def list(self, request, *args, **kwargs):
+        return super().list(request, *args, **kwargs)
 
 
 class CommentViewSet(viewsets.ModelViewSet):
