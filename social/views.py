@@ -20,8 +20,12 @@ class PostViewSet(viewsets.ModelViewSet):
             queryset = queryset.prefetch_related("likes", "comments")
 
         username = self.request.query_params.get("username")
+        title = self.request.query_params.get("title")
+
         if username:
             queryset = queryset.filter(user__username__icontains=username)
+        if title:
+            queryset = queryset.filter(title__icontains=title)
 
         return queryset.distinct()
 
