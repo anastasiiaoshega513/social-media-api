@@ -7,7 +7,6 @@ from rest_framework import viewsets, status
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated, IsAuthenticatedOrReadOnly
 from rest_framework.response import Response
-from rest_framework.parsers import MultiPartParser, FormParser
 from social.models import Post, Comment, Like
 from social.serializers import (
     PostSerializer,
@@ -19,7 +18,6 @@ from social.tasks import publish_scheduled_post
 
 class PostViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticatedOrReadOnly]
-    parser_classes = (MultiPartParser, FormParser)
 
     def get_queryset(self):
         queryset = Post.objects.select_related("user").order_by("-created_at")
