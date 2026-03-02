@@ -1,6 +1,6 @@
 from rest_framework import viewsets, status, request, mixins
 from rest_framework.decorators import action
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import IsAuthenticated, IsAuthenticatedOrReadOnly
 from rest_framework.response import Response
 
 from social.models import Post, Comment, Like
@@ -12,6 +12,7 @@ from social.serializers import (
 
 
 class PostViewSet(viewsets.ModelViewSet):
+    permission_classes = [IsAuthenticatedOrReadOnly]
 
     def get_queryset(self):
         queryset = Post.objects.select_related("user").order_by("-created_at")
@@ -58,7 +59,7 @@ class PostViewSet(viewsets.ModelViewSet):
         detail=True,
         methods=["get", "post", "delete"],
         url_path="comments",
-        permission_classes=[IsAuthenticated],
+        permission_classes=[IsAuthenticatedOrReadOnly],
     )
     def comment(self, request, pk=None):
 
@@ -99,6 +100,7 @@ class PostViewSet(viewsets.ModelViewSet):
 
 class CommentViewSet(viewsets.ModelViewSet):
     serializer_class = CommentSerializer
+    permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
         return (
