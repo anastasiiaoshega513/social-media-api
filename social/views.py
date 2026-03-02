@@ -56,7 +56,7 @@ class PostViewSet(viewsets.ModelViewSet):
 
     @action(
         detail=True,
-        methods=["get", "post"],
+        methods=["get", "post", "delete"],
         url_path="comments",
         permission_classes=[IsAuthenticated],
     )
@@ -71,6 +71,7 @@ class PostViewSet(viewsets.ModelViewSet):
                 {"commented": True, "comment": comment.text},
                 status=status.HTTP_201_CREATED,
             )
+
         elif request.method == "GET":
             post = self.get_object()
             comments = (
@@ -96,9 +97,7 @@ class PostViewSet(viewsets.ModelViewSet):
         return PostSerializer
 
 
-class CommentViewSet(
-    mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.GenericViewSet
-):
+class CommentViewSet(viewsets.ModelViewSet):
     serializer_class = CommentSerializer
 
     def get_queryset(self):
