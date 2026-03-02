@@ -25,5 +25,23 @@ services:
     volumes:
       - my_db:/var/lib/postgresql/data
 
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  celery:
+    build:
+      context: .
+    env_file:
+      - .env
+    volumes:
+      - ./:/social_media_api
+    working_dir: /social_media_api
+    command: celery -A social_media_api worker -l info
+    depends_on:
+      - db
+      - redis
+
 volumes:
   my_db:

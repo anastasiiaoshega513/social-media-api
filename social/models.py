@@ -41,6 +41,7 @@ class Post(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     image = models.ImageField(null=True, upload_to=post_path)
+    scheduled_time = models.DateTimeField(null=True, blank=True)
 
     def __str__(self):
         return self.title

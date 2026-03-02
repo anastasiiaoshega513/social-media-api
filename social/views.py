@@ -1,3 +1,6 @@
+from django.utils import timezone
+from django.db import transaction
+from django.db.models import Q
 from rest_framework import viewsets, status, request, mixins
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated, IsAuthenticatedOrReadOnly
@@ -9,6 +12,7 @@ from social.serializers import (
     CommentSerializer,
     CommentCreateSerializer,
 )
+from social.tasks import publish_scheduled_post
 
 
 class PostViewSet(viewsets.ModelViewSet):
@@ -16,6 +20,9 @@ class PostViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         queryset = Post.objects.select_related("user").order_by("-created_at")
+        queryset = queryset.filter(
+            Q(scheduled_time__isnull=True) | Q(scheduled_time__lte=timezone.now())
+        )
 
         if self.action in ("list", "retrieve"):
             queryset = queryset.prefetch_related("likes", "comments")
@@ -31,7 +38,19 @@ class PostViewSet(viewsets.ModelViewSet):
         return queryset.distinct()
 
     def perform_create(self, serializer):
-        serializer.save(user=self.request.user)
+        post = serializer.save(user=self.request.user)
+        scheduled_time = post.scheduled_time
+
+        if scheduled_time and scheduled_time > timezone.now():
+            transaction.on_commit(
+                lambda: publish_scheduled_post.apply_async(
+                    args=[post.id], eta=scheduled_time
+                )
+            )
+        else:
+            if post.scheduled_time is not None:
+                post.scheduled_time = None
+                post.save(update_fields=["scheduled_time"])
 
     @action(
         detail=True,

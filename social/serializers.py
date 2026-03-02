@@ -7,6 +7,7 @@ class PostSerializer(serializers.ModelSerializer):
     likes = serializers.IntegerField(source="likes.count", read_only=True)
     user = serializers.CharField(source="user.username", read_only=True)
     comments = serializers.IntegerField(source="comments.count", read_only=True)
+    scheduled_time = serializers.DateTimeField(required=False, allow_null=True)
 
     class Meta:
         model = Post
@@ -18,6 +19,7 @@ class PostSerializer(serializers.ModelSerializer):
             "image",
             "created_at",
             "updated_at",
+            "scheduled_time",
             "likes",
             "comments",
         )
