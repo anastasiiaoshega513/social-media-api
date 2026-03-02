@@ -17,9 +17,13 @@ class PostViewSet(viewsets.ModelViewSet):
         queryset = Post.objects.select_related("user").order_by("-created_at")
 
         if self.action in ("list", "retrieve"):
-            return queryset.prefetch_related("likes", "comments")
+            queryset = queryset.prefetch_related("likes", "comments")
 
-        return queryset
+        username = self.request.query_params.get("username")
+        if username:
+            queryset = queryset.filter(user__username__icontains=username)
+
+        return queryset.distinct()
 
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)
