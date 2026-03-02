@@ -1,7 +1,8 @@
 from django.contrib.auth import get_user_model
 from django.db.models import Count
 from django.shortcuts import get_object_or_404
-from rest_framework import generics, status
+from rest_framework import generics, status, request
+from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -39,6 +40,36 @@ class UserDetailView(generics.RetrieveAPIView):
             followers_count=Count("incoming_follows", distinct=True),
             following_count=Count("outgoing_follows", distinct=True),
         )
+
+
+class UserFollowersView(generics.ListAPIView):
+    permission_classes = (IsAuthenticated,)
+    serializer_class = UserDetailSerializer
+
+    def get_queryset(self):
+        pk = self.kwargs["pk"]
+
+        queryset = (
+            get_user_model()
+            .objects.filter(outgoing_follows__following__id=pk)
+            .distinct()
+        )
+        return queryset
+
+
+class UserFollowingsView(generics.ListAPIView):
+    permission_classes = (IsAuthenticated,)
+    serializer_class = UserDetailSerializer
+
+    def get_queryset(self):
+        pk = self.kwargs["pk"]
+
+        queryset = (
+            get_user_model()
+            .objects.filter(incoming_follows__follower__pk=pk)
+            .distinct()
+        )
+        return queryset
 
 
 class ManageUserView(generics.RetrieveUpdateDestroyAPIView):
