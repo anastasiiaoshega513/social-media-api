@@ -1,0 +1,124 @@
+[
+  {
+    "model": "accounts.user",
+    "pk": 1,
+    "fields": {
+      "password": "pbkdf2_sha256$1200000$N7EQXddZkOiOY1e3dxJ9dn$UX128NZTAsjAUeSfGxB5QIxonEWLuyhyjvoASY91utY=",
+      "last_login": "2026-03-01T14:08:53.481Z",
+      "is_superuser": true,
+      "username": "admin",
+      "first_name": "",
+      "last_name": "",
+      "is_staff": true,
+      "is_active": true,
+      "date_joined": "2026-03-01T11:02:46Z",
+      "email": "admin@admin.com",
+      "bio": "I love forests and dogs",
+      "created_at": "2026-03-01T11:02:46.934Z",
+      "avatar": "",
+      "groups": [],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "accounts.user",
+    "pk": 2,
+    "fields": {
+      "password": "pbkdf2_sha256$1200000$CGlwymZwOTzffvIz3yvIpx$Xi2B4zjFa7a4PTF5BS6inhgB5ii5ASC9GWJH/kCedbw=",
+      "last_login": "2026-03-01T14:03:04.211Z",
+      "is_superuser": false,
+      "username": "alex",
+      "first_name": "",
+      "last_name": "",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2026-03-01T13:56:31.809Z",
+      "email": "alex@alex.com",
+      "bio": "I don't love forests",
+      "created_at": "2026-03-01T13:56:32.357Z",
+      "avatar": "",
+      "groups": [],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "social.follow",
+    "pk": 2,
+    "fields": {
+      "follower": 1,
+      "following": 2
+    }
+  },
+  {
+    "model": "social.post",
+    "pk": 3,
+    "fields": {
+      "title": "Forest",
+      "user": 1,
+      "description": "look at this beautiful forest!",
+      "created_at": "2026-03-01T11:32:48.971Z",
+      "updated_at": "2026-03-01T11:40:39.040Z",
+      "image": "uploads/post_images/forest-8e774ff1-d545-4cb5-9c97-a4b22c915c97.jpg"
+    }
+  },
+  {
+    "model": "social.post",
+    "pk": 4,
+    "fields": {
+      "title": "Dog",
+      "user": 1,
+      "description": "It's my dog",
+      "created_at": "2026-03-01T11:39:02.334Z",
+      "updated_at": "2026-03-01T11:39:02.334Z",
+      "image": "uploads/post_images/dog-2d03d8f0-796a-4844-bd0a-d7e5f0e2146b.avif"
+    }
+  },
+  {
+    "model": "social.post",
+    "pk": 5,
+    "fields": {
+      "title": "My favourite lake",
+      "user": 2,
+      "description": "I don't like forests, I like lakes",
+      "created_at": "2026-03-01T14:04:45.736Z",
+      "updated_at": "2026-03-01T14:04:45.736Z",
+      "image": "uploads/post_images/my-favourite-lake-ebbb9118-5c26-443a-b33a-408c524d159e.avif"
+    }
+  },
+  {
+    "model": "social.like",
+    "pk": 2,
+    "fields": {
+      "user": 1,
+      "post": 3
+    }
+  },
+  {
+    "model": "social.like",
+    "pk": 3,
+    "fields": {
+      "user": 2,
+      "post": 4
+    }
+  },
+  {
+    "model": "social.comment",
+    "pk": 1,
+    "fields": {
+      "user": 1,
+      "post": 3,
+      "text": "looks good",
+      "created_at": "2026-03-01T13:16:04.268Z"
+    }
+  },
+  {
+    "model": "social.comment",
+    "pk": 3,
+    "fields": {
+      "user": 2,
+      "post": 3,
+      "text": "I don't like",
+      "created_at": "2026-03-01T14:05:12.807Z"
+    }
+  }
+]
