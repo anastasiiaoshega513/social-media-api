@@ -12,7 +12,7 @@ services:
              python manage.py runserver 0.0.0.0:8000"
     volumes:
       - ./:/social_media_api
-      - media:/social_media_api/media
+      - ./media:/social_media_api/media
     depends_on:
       - db
 
@@ -38,6 +38,7 @@ services:
       - .env
     volumes:
       - ./:/social_media_api
+      - ./media:/social_media_api/media
     working_dir: /social_media_api
     command: celery -A social_media_api worker -l info
     depends_on:
@@ -46,4 +47,3 @@ services:
 
 volumes:
   my_db:
-  media:
