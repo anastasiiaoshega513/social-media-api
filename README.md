@@ -1,6 +1,6 @@
 # Social Media API
 
-RESTful API for a simple social media platform: users, profiles, follow/unfollow, posts, likes, comments, image uploads, and optional scheduled post publishing via Celery.
+RESTful API for a simple social media platform with users, profiles, follow/unfollow, posts, likes, comments, image uploads, and optional scheduled post publishing via Celery.
 
 ## Tech Stack
 - Python, Django, Django REST Framework
@@ -25,23 +25,48 @@ RESTful API for a simple social media platform: users, profiles, follow/unfollow
   - List of own comments
   - Update or delete own comment
 
-## Run locally
+## Run locally with Docker
+
+The recommended way to run this project locally is Docker Compose.
+
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/anastasiiaoshega513/social-media-api.git
-cd airport-api
-
-python -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
-python manage.py migrate
-python manage.py runserver
+cd social-media-api
 ```
 
-### Run with Docker
+### 2. Create `.env` file
 
-This project can be run locally using Docker (Django + PostgreSQL).
+Create a `.env` file in the project root.
+
+Example:
+
+```env
+SECRET_KEY=your-secret-key
+
+POSTGRES_PASSWORD=socialmedia
+POSTGRES_USER=socialmedia
+POSTGRES_DB=socialmedia
+POSTGRES_HOST=db
+POSTGRES_PORT=5432
+
+CELERY_BROKER_URL=redis://redis:6379/0
+```
+
+### 3. Start the project
 
 ```bash
 docker compose up --build
 ```
+
+Swagger documentation will be available at:
+```text
+http://127.0.0.1:8000/api/doc/swagger/
+```
+
+## Local development notes
+
+The project is configured for local development with Docker Compose.
+
+Uploaded media files are served locally by Django when `DEBUG=True`. In production, media and static files should be served separately, for example with Nginx, Caddy, or external storage.
